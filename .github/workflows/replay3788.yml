@@ -1,0 +1,28 @@
+name: control-plane-replay-3788
+on:
+  push:
+    branches: ["main", "run/i3788"]
+  workflow_dispatch:
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: python -m pip install --quiet paramiko mysql-connector-python requests
+      - name: Run control-plane replay
+        run: python -u replay3788/replay.py
+      - name: Upload result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: replay-result
+          path: replay_result.json
+          if-no-files-found: ignore
+          retention-days: 3
